@@ -9,6 +9,8 @@ GITHUB = "https://github.com/mohamedezzmnu"
 LINKEDIN = "https://www.linkedin.com/in/mohamed-ezz-45825a390"
 KAGGLE = "https://www.kaggle.com/mohamedezzf"
 XURL = "https://x.com/ezz1611"
+SITE = "https://mohamedezz.vercel.app"
+OG_IMAGE = SITE + "/assets/og.png"
 FORM_NOTE = ""
 HAS_RESUME = os.path.exists(os.path.join(ROOT, "assets", "resume.pdf"))
 
@@ -208,7 +210,33 @@ ICONS = dict(
 SUN = '<svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 MOON = '<svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>'
 
-def head(c, lang, title, up, extra_class=""):
+def seo(c, lang, page, title):
+    en = SITE + "/" + page
+    ar = SITE + "/ar/" + page
+    cur = ar if lang == "ar" else en
+    loc, alt = ("ar_EG", "en_US") if lang == "ar" else ("en_US", "ar_EG")
+    return (f'<link rel="canonical" href="{cur}">\n'
+            f'<link rel="alternate" hreflang="en" href="{en}">\n'
+            f'<link rel="alternate" hreflang="ar" href="{ar}">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{en}">\n'
+            f'<meta property="og:type" content="website">\n'
+            f'<meta property="og:site_name" content="{e(c["name"])}">\n'
+            f'<meta property="og:title" content="{e(title)}">\n'
+            f'<meta property="og:description" content="{e(c["desc"])}">\n'
+            f'<meta property="og:url" content="{cur}">\n'
+            f'<meta property="og:image" content="{OG_IMAGE}">\n'
+            f'<meta property="og:image:width" content="1200">\n'
+            f'<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="Mohamed Ezz, AI and Machine Learning developer">\n'
+            f'<meta property="og:locale" content="{loc}">\n'
+            f'<meta property="og:locale:alternate" content="{alt}">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:title" content="{e(title)}">\n'
+            f'<meta name="twitter:description" content="{e(c["desc"])}">\n'
+            f'<meta name="twitter:image" content="{OG_IMAGE}">\n'
+            f'<meta name="twitter:creator" content="@ezz1611">\n')
+
+def head(c, lang, title, up, extra_class="", page=None):
     return f'''<!doctype html>
 <html lang="{lang}" dir="{c['dir']}" data-theme="dark" data-palette="nile-silt"{extra_class}>
 <head>
@@ -216,7 +244,7 @@ def head(c, lang, title, up, extra_class=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(c['desc'])}">
-<link rel="icon" href="{up}favicon.ico" sizes="any">
+{seo(c, lang, page, title) if page is not None else ""}<link rel="icon" href="{up}favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{up}favicon-32.png">
 <link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="preload" href="{up}assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -309,7 +337,7 @@ def home(lang):
     panels = [master(c, "experience", c["exp"], up), master(c, "projects", c["projects"], up), f'<div class="stack">{stack}</div>', edu]
     panel_html = "".join(f'<div class="tab-panel{" is-active" if i==0 else ""}" role="tabpanel" id="panel-{n}" aria-labelledby="tab-{n}">{panels[i]}</div>' for i, n in enumerate(names))
     # project write-up links are relative to the language root, which is this page's folder
-    return head(c, lang, c["title"], up) + f'''<body class="home">
+    return head(c, lang, c["title"], up, page="") + f'''<body class="home">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{document.documentElement.classList.add('is-world-entering');setTimeout(function(){{if(!window.__booted)document.documentElement.classList.remove('is-world-entering')}},3000)}}</script>
 <canvas id="scene" aria-hidden="true"></canvas>
 {dock(c, other)}<div class="shell">
@@ -385,7 +413,7 @@ def inner(lang, slug):
     body = "".join(f'<h2 id="{i}">{h}</h2>' + "".join(f"<p>{e(x)}</p>" for x in ps) for i, h, ps in secs)
     notes = "".join(f'<a class="note-card" href="{home_href}work/{p["key"]}/"><strong>{e(p["t"])}</strong><span>{e(p["sum"])}</span></a>'
                     for p in c["projects"] if f"work/{p['key']}" not in slug)
-    return head(c, lang, f'{title} · {c["name"]}', up) + f'''<body class="inner">
+    return head(c, lang, f'{title} · {c["name"]}', up, page=slug + "/") + f'''<body class="inner">
 <div class="progress" aria-hidden="true"></div><div class="top-glow" aria-hidden="true"></div>
 <header class="topbar"><div class="topbar-in">
   <a class="brand" href="{home_href}"><span class="arrow">←</span> {c['name']}</a><span class="slash">/</span><span class="crumb">{crumb}</span>
@@ -422,4 +450,27 @@ for lang in ("en", "ar"):
         write(pre + slug + "/index.html", inner(lang, slug))
     if shots_of("fadhakkir"):
         write(pre + "work/fadhakkir/screenshots/index.html", inner(lang, "work/fadhakkir/screenshots"))
+PAGES = [""] + [p + "/" for p in ("about", "work/gymez", "work/bank", "work/fadhakkir")]
+if shots_of("fadhakkir"): PAGES.append("work/fadhakkir/screenshots/")
+urls = ""
+for pg in PAGES:
+    urls += (f"<url><loc>{SITE}/{pg}</loc>"
+             f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{pg}"/>'
+             f'<xhtml:link rel="alternate" hreflang="ar" href="{SITE}/ar/{pg}"/></url>\n'
+             f"<url><loc>{SITE}/ar/{pg}</loc>"
+             f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}/{pg}"/>'
+             f'<xhtml:link rel="alternate" hreflang="ar" href="{SITE}/ar/{pg}"/></url>\n')
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
+write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+c = L["en"]
+write("404.html", head(c, "en", "404 · " + c["name"], "/") + """<body class="inner">
+<main class="article">
+  <header><h1>404 · Page not found</h1>
+  <p class="lead">This page does not exist or was moved.</p>
+  <p class="lead" dir="rtl" lang="ar">الصفحة دي مش موجودة أو اتنقلت.</p>
+  <ul class="chips"><li class="chip"><a href="/">Home</a></li><li class="chip"><a href="/ar/">العربية</a></li></ul></header>
+</main>
+</body>
+</html>
+""")
 print("built; resume:", HAS_RESUME)
