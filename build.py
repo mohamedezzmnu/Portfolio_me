@@ -15,6 +15,7 @@ HAS_RESUME = os.path.exists(os.path.join(ROOT, "assets", "resume.pdf"))
 def e(s): return html.escape(s, quote=True)
 
 PROJECT_LINKS = {
+    "fadhakkir": (None, None),
     "gymez": ("https://github.com/mohamedezzmnu/GYMZ.git", "https://gymez.vercel.app/"),
     "bank": ("https://github.com/mohamedezzmnu/bank-term-deposit-prediction.git",
              "https://bank-term-deposit-prediction-gamma.vercel.app/"),
@@ -70,6 +71,13 @@ L = {
             "Dataset: bank marketing data from Kaggle.",
             "Result: the model was evaluated on unseen test data with classification metrics."],
          c=["Python", "Pandas", "Matplotlib", "Seaborn", "Logistic Regression"]),
+    dict(key="fadhakkir", t="Fadhakkir", s="Mobile developer", d="free Islamic mobile app",
+         sum="A free Islamic mobile app with prayer times and adhan alerts, the full Quran, daily azkar and a tasbeeh counter.",
+         pipe="prayer times → adhan alert → quran → azkar → tasbeeh", metric="mobile app",
+         b=["Problem: Islamic daily tools are spread across several apps, and many are paid or full of ads.",
+            "Approach: one free app for the daily routine, built with Expo and React Native in TypeScript.",
+            "Built: prayer times with adhan alerts, the full Quran with bookmark and reading progress, azkar with a daily counter, and a tasbeeh."],
+         c=["Expo", "React Native", "TypeScript"]),
   ],
   live="live", code="github", write="write-up",
   edu=dict(t="Minya National University", s="B.Sc. Computer Science & Artificial Intelligence", pill="2023/24 — 2027/28",
@@ -90,6 +98,10 @@ L = {
            ("approach", "Built as a rule-based system with no ML model: user data drives the workout and nutrition logic, with weight tracking and progress charts."),
            ("built", "User onboarding, weight tracking, personalized workout plans, a nutrition system and progress charts."),
            ("tech", "Next.js for the full-stack app, Supabase as the database, a third-party API for exercise images and a barcode API for food lookup.")],
+    fadhakkir=[("problem", "Daily Islamic tools are spread across several apps, and many of them are paid or full of ads."),
+          ("approach", "One free app for the daily routine, built with Expo and React Native in TypeScript."),
+          ("built", "Prayer times with adhan alerts, the full Quran with a bookmark and reading progress, azkar with a daily counter, and a tasbeeh."),
+          ("tech", "Expo, React Native and TypeScript.")],
     bank=[("problem", "Predict whether a bank client will subscribe to a term deposit based on their profile and the details of the marketing call."),
           ("dataset", "Bank marketing dataset sourced from Kaggle."),
           ("approach", "Logistic regression, with exploratory analysis and data cleaning done in Pandas beforehand."),
@@ -133,6 +145,13 @@ L = {
             "البيانات: بيانات تسويق بنكي من Kaggle.",
             "النتيجة: اتقيّم الموديل على بيانات اختبار لم يرها بمقاييس تصنيف مناسبة."],
          c=["Python", "Pandas", "Matplotlib", "Seaborn", "Logistic Regression"]),
+    dict(key="fadhakkir", t="فذكر", s="مطوّر موبايل", d="تطبيق إسلامي مجاني للموبايل",
+         sum="تطبيق إسلامي مجاني فيه مواقيت الصلاة وتنبيه الأذان، القرآن كامل، الأذكار اليومية، وسبحة.",
+         pipe="prayer times → adhan alert → quran → azkar → tasbeeh", metric="mobile app",
+         b=["المشكلة: أدوات اليوم الإسلامي متفرقة على كذا تطبيق، وكتير منها مدفوع أو مليان إعلانات.",
+            "المنهج: تطبيق واحد مجاني للروتين اليومي، متبني بـ Expo وReact Native وTypeScript.",
+            "اللي اتبنى: مواقيت الصلاة مع تنبيه الأذان، القرآن كامل بعلامة مرجعية ومتابعة القراءة، أذكار بعداد يومي، وسبحة."],
+         c=["Expo", "React Native", "TypeScript"]),
   ],
   live="عرض حي", code="github", write="التفاصيل",
   edu=dict(t="جامعة المنيا الأهلية", s="بكالوريوس حاسبات وذكاء اصطناعي", pill="2023/24 — 2027/28",
@@ -152,6 +171,10 @@ L = {
            ("approach", "اتبنى بمنطق قواعد (بدون موديل ML): بيانات المستخدم بتوجّه منطق التمرين والتغذية، مع متابعة الوزن ورسومات للتقدم."),
            ("built", "تسجيل بيانات المستخدم، متابعة الوزن، خطط تمرين مخصصة، نظام غذائي، ورسومات متابعة."),
            ("tech", "Next.js للتطبيق الكامل، Supabase كقاعدة بيانات، و API خارجي لصور التمارين و API للباركود.")],
+    fadhakkir=[("problem", "أدوات اليوم الإسلامي متفرقة على كذا تطبيق، وكتير منها مدفوع أو مليان إعلانات."),
+          ("approach", "تطبيق واحد مجاني للروتين اليومي، متبني بـ Expo وReact Native وTypeScript."),
+          ("built", "مواقيت الصلاة مع تنبيه الأذان، القرآن كامل بعلامة مرجعية ومتابعة القراءة، أذكار بعداد يومي، وسبحة."),
+          ("tech", "Expo وReact Native وTypeScript.")],
     bank=[("problem", "التنبؤ بإذا كان عميل البنك هيشترك في وديعة لأجل، بناءً على بروفايله وتفاصيل مكالمة التسويق."),
           ("dataset", "بيانات تسويق بنكي من Kaggle."),
           ("approach", "Logistic Regression، مع استكشاف وتنظيف البيانات باستخدام Pandas قبل النمذجة."),
@@ -222,8 +245,9 @@ def master(c, kind, entries, up):
                  f'<span class="drum-sub">{e(en.get("d") or en["s"])}</span></span></div>')
         if kind == "projects":
             gh, live = PROJECT_LINKS[en["key"]]
-            right = (f'<div class="pills"><a class="pill accent" href="{gh}" target="_blank" rel="noopener">{c["code"]} ↗</a>'
-                     f'<a class="pill" href="{live}" target="_blank" rel="noopener">{c["live"]} ↗</a>'
+            lk = (f'<a class="pill accent" href="{gh}" target="_blank" rel="noopener">{c["code"]} ↗</a>' if gh else "") + \
+                 (f'<a class="pill" href="{live}" target="_blank" rel="noopener">{c["live"]} ↗</a>' if live else "")
+            right = (f'<div class="pills">{lk}'
                      f'<a class="pill" href="work/{en["key"]}/">{c["write"]} ↗</a></div>')
             mid = (f'<p class="summary">{e(en["sum"])}</p><div class="pipeline"><code class="ltr">{e(en["pipe"])}</code>'
                    f'<span class="metric ltr">{e(en["metric"])}</span></div>')
@@ -322,8 +346,9 @@ def inner(lang, slug):
         title, lead, crumb = p["t"], p["sum"], c["crumb_work"] + " / " + key
         secs = [(k, c["heads"][k], [t]) for k, t in c["case"][key]]
         gh, live = PROJECT_LINKS[key]
+        rl = (f'<a class="a-pill repo" href="{gh}">github ↗</a>' if gh else "") + (f'<a class="a-pill repo" href="{live}">{c["live"]} ↗</a>' if live else "")
         header = (f'<h1>{e(title)}</h1><div class="byline"><img class="a-avatar" src="{up}assets/avatar.jpg" alt="" width="34" height="34"><span>{c["name"]}</span><span aria-hidden="true">·</span>'
-                  f'<span class="a-pill">{c["read"]}</span><span class="a-pill metric ltr">{p["metric"]}</span><a class="a-pill repo" href="{gh}">github ↗</a><a class="a-pill repo" href="{live}">{c["live"]} ↗</a></div>')
+                  f'<span class="a-pill">{c["read"]}</span><span class="a-pill metric ltr">{p["metric"]}</span>{rl}</div>')
         extra, tech = "", p["c"]
     toc = "".join(f'<a href="#{i}">{h}</a>' for i, h, _ in secs)
     body = "".join(f'<h2 id="{i}">{h}</h2>' + "".join(f"<p>{e(x)}</p>" for x in ps) for i, h, ps in secs)
@@ -362,6 +387,6 @@ def write(path, text):
 for lang in ("en", "ar"):
     pre = "" if lang == "en" else "ar/"
     write(pre + "index.html", home(lang))
-    for slug in ("about", "work/gymez", "work/bank"):
+    for slug in ("about", "work/gymez", "work/bank", "work/fadhakkir"):
         write(pre + slug + "/index.html", inner(lang, slug))
 print("built; resume:", HAS_RESUME)
