@@ -335,3 +335,7 @@ html[lang=ar] .role{text-transform:none}
 .dlg input[type=text],.dlg input[type=email],.dlg textarea{width:100%;background:transparent;border:1px solid var(--panel-border);border-radius:10px;padding:.5rem .65rem;color:var(--ink);font:inherit;font-size:.8rem}
 .dlg textarea{min-height:90px;resize:vertical}
 .dlg .fstatus{font-size:.72rem;color:var(--muted)}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem;margin:1.5rem 0 2rem;direction:ltr}
+.shots a{display:block}
+.article img.shot{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--panel-border)}
