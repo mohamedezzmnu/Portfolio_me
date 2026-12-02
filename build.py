@@ -21,6 +21,17 @@ PROJECT_LINKS = {
              "https://bank-term-deposit-prediction-gamma.vercel.app/"),
 }
 
+# Download button: stable "latest release" URL of the public fadhakkir-app repo (APK only). New versions = new release with the same asset name.
+DOWNLOADS = {"fadhakkir": "https://github.com/mohamedezzmnu/fadhakkir-app/releases/latest/download/Fadhakkir.apk"}
+REL = "https://github.com/mohamedezzmnu/fadhakkir-app/releases/download/v1.5.8/"
+SHOT_FILES = ["screen-1-prayer.png", "screen-2-quran-list.png", "screen-3-quran-page.png",
+              "screen-4-azkar.png", "screen-5-tasbeeh.png", "screen-6-quran-page-dark.png"]
+LBL = {"en": dict(dl="download", shots="screenshots", st="Screenshots", sd="Screens from the app."),
+       "ar": dict(dl="تحميل", shots="صور التطبيق", st="صور التطبيق", sd="لقطات من التطبيق.")}
+
+def shots_of(key):
+    return list(SHOT_FILES) if key == "fadhakkir" else []
+
 STACK = [
     ["programming", "ml", "data", "viz", "web", "db", "tools"],
     [["Python", "C++", "JavaScript"],
@@ -247,6 +258,11 @@ def master(c, kind, entries, up):
             gh, live = PROJECT_LINKS[en["key"]]
             lk = (f'<a class="pill accent" href="{gh}" target="_blank" rel="noopener">{c["code"]} ↗</a>' if gh else "") + \
                  (f'<a class="pill" href="{live}" target="_blank" rel="noopener">{c["live"]} ↗</a>' if live else "")
+            dl = DOWNLOADS.get(en["key"])
+            if dl:
+                lk += f'<a class="pill accent" href="{dl}" rel="noopener">{LBL[lang]["dl"]} ↓</a>'
+            if shots_of(en["key"]):
+                lk += f'<a class="pill" href="work/{en["key"]}/screenshots/">{LBL[lang]["shots"]}</a>'
             right = (f'<div class="pills">{lk}'
                      f'<a class="pill" href="work/{en["key"]}/">{c["write"]} ↗</a></div>')
             mid = (f'<p class="summary">{e(en["sum"])}</p><div class="pipeline"><code class="ltr">{e(en["pipe"])}</code>'
@@ -340,6 +356,16 @@ def inner(lang, slug):
         header = f'<img class="a-avatar big" src="{up}assets/avatar.jpg" alt="{c["name"]}" width="60" height="60"><h1>{title}</h1><div class="byline">{pills}</div><hr class="dashed">'
         extra = (f'<h2>{c["contact"]}</h2><p><a class="ltr" href="mailto:{EMAIL}">{EMAIL}</a><br><a href="{GITHUB}">GitHub</a> · <a href="{LINKEDIN}">LinkedIn</a> · <a href="{KAGGLE}">Kaggle</a> · <a href="{XURL}">X</a></p>')
         tech = []
+    elif slug.endswith("/screenshots"):
+        key = parts[1]
+        p = next(x for x in c["projects"] if x["key"] == key)
+        lb = LBL[lang]
+        title, lead, crumb = f'{p["t"]} · {lb["st"]}', lb["sd"], c["crumb_work"] + " / " + key
+        header = (f'<h1>{e(title)}</h1><div class="byline"><img class="a-avatar" src="{up}assets/avatar.jpg" alt="" width="34" height="34"><span>{c["name"]}</span></div>')
+        secs, tech = [], []
+        extra = '<div class="shots">' + "".join(
+            f'<a href="{REL}{f}" target="_blank" rel="noopener"><img class="shot" src="{REL}{f}" alt="{e(p["t"])} {i+1}" loading="lazy"></a>'
+            for i, f in enumerate(shots_of(key))) + '</div>'
     else:
         key = parts[1]
         p = next(x for x in c["projects"] if x["key"] == key)
@@ -347,13 +373,18 @@ def inner(lang, slug):
         secs = [(k, c["heads"][k], [t]) for k, t in c["case"][key]]
         gh, live = PROJECT_LINKS[key]
         rl = (f'<a class="a-pill repo" href="{gh}">github ↗</a>' if gh else "") + (f'<a class="a-pill repo" href="{live}">{c["live"]} ↗</a>' if live else "")
+        if DOWNLOADS.get(key):
+            rl += f'<a class="a-pill repo" href="{DOWNLOADS[key]}" rel="noopener">{LBL[lang]["dl"]} ↓</a>'
+        if shots_of(key):
+            rl += f'<a class="a-pill repo" href="{home_href}work/{key}/screenshots/">{LBL[lang]["shots"]}</a>'
         header = (f'<h1>{e(title)}</h1><div class="byline"><img class="a-avatar" src="{up}assets/avatar.jpg" alt="" width="34" height="34"><span>{c["name"]}</span><span aria-hidden="true">·</span>'
                   f'<span class="a-pill">{c["read"]}</span><span class="a-pill metric ltr">{p["metric"]}</span>{rl}</div>')
         extra, tech = "", p["c"]
     toc = "".join(f'<a href="#{i}">{h}</a>' for i, h, _ in secs)
+    tocnav = (f'<nav class="toc" aria-label="{c["toc"]}"><span>{c["toc"]}</span>{toc}</nav>') if secs else ""
     body = "".join(f'<h2 id="{i}">{h}</h2>' + "".join(f"<p>{e(x)}</p>" for x in ps) for i, h, ps in secs)
     notes = "".join(f'<a class="note-card" href="{home_href}work/{p["key"]}/"><strong>{e(p["t"])}</strong><span>{e(p["sum"])}</span></a>'
-                    for p in c["projects"] if not slug.endswith(p["key"]))
+                    for p in c["projects"] if f"work/{p['key']}" not in slug)
     return head(c, lang, f'{title} · {c["name"]}', up) + f'''<body class="inner">
 <div class="progress" aria-hidden="true"></div><div class="top-glow" aria-hidden="true"></div>
 <header class="topbar"><div class="topbar-in">
@@ -369,7 +400,7 @@ def inner(lang, slug):
         for v, n in zip(["nile-silt", "deep-moss", "basalt", "nocturne"], c["pals"])) + f'''</div>
 <main class="article">
   <header>{header}<p class="lead">{e(lead)}</p>{f'<ul class="chips">{chips(tech, True)}</ul>' if tech else ''}
-  <nav class="toc" aria-label="{c['toc']}"><span>{c['toc']}</span>{toc}</nav></header>
+  {tocnav}</header>
   {body}{extra}
   <footer class="a-foot"><h2>{c['notes']}</h2><div class="notes">{notes}</div><a class="back-btn jelly" href="{home_href}">{c['back']}</a></footer>
 </main>
@@ -389,4 +420,6 @@ for lang in ("en", "ar"):
     write(pre + "index.html", home(lang))
     for slug in ("about", "work/gymez", "work/bank", "work/fadhakkir"):
         write(pre + slug + "/index.html", inner(lang, slug))
+    if shots_of("fadhakkir"):
+        write(pre + "work/fadhakkir/screenshots/index.html", inner(lang, "work/fadhakkir/screenshots"))
 print("built; resume:", HAS_RESUME)
