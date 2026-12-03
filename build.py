@@ -306,6 +306,38 @@ def master(c, kind, entries, up):
     return (f'<div class="master"><div class="rail" role="listbox" aria-label="{kind}"><div class="rail-stage">{rail}</div></div>'
             f'<div class="inspector">{panes}</div></div>')
 
+def reeds_svg():
+    """Static reed bed for phones: replaces the canvas grass under 960px.
+    Deterministic (fixed seed), 3 tiers, U-shaped like the canvas grass."""
+    import random, math
+    R = random.Random(20261203)
+    W, H = 400.0, 150.0
+    tiers = [("r-back", 8.5, .35, 1.45), ("r-mid", 10.5, .30, 1.9), ("r-front", 12.5, .26, 2.55)]
+    groups, tips = [], []
+    for cls, sp, hh, sw in tiers:
+        blades = []
+        x = 3 + R.random() * sp
+        while x < W - 2:
+            u = abs(x / W - .5) * 2
+            base = .44 + .56 * u ** 1.42
+            cl = .85 + .15 * math.sin(x * .021 + len(groups) * 2.1) + .1 * math.sin(x * .05 + len(groups))
+            h = H * hh * base * cl * (.55 + R.random() * .45)
+            arch = (-1 if x < W / 2 else 1) * (7 + R.random() * 15) * (.4 + u * .6)
+            tipx = x + arch
+            cx = x + arch * .4
+            blades.append(f'<path d="M{x:.1f} {H + 3:.1f} Q{cx:.1f} {H - h * .55:.1f} {tipx:.1f} {H - h:.1f}" style="stroke-width:{sw * (0.85 + R.random() * .3):.2f}"/>')
+            if cls == "r-back" and R.random() < .42 and h > H * .12:
+                tips.append(f'<ellipse cx="{tipx:.1f}" cy="{H - h - 2:.1f}" rx="1.5" ry="4.6" transform="rotate({arch * .5:.1f} {tipx:.1f} {H - h - 2:.1f})"/>')
+            x += sp * (.85 + R.random() * .3)
+        groups.append(f'<g class="{cls}">{"".join(blades)}</g>')
+    return ('<svg id="reeds" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+            '<defs><linearGradient id="rsoil" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" style="stop-color:var(--grass-f);stop-opacity:0"/>'
+            '<stop offset=".45" style="stop-color:var(--grass-f);stop-opacity:.85"/>'
+            '<stop offset="1" style="stop-color:var(--grass-f)"/></linearGradient></defs>'
+            '<rect x="0" y="126" width="400" height="24" fill="url(#rsoil)"/>'
+            + "".join(groups) + f'<g class="r-tips">{"".join(tips)}</g></svg>')
+
 def home(lang):
     c = L[lang]; up = "" if lang == "en" else "../"
     other = "ar/" if lang == "en" else "../"
@@ -340,6 +372,7 @@ def home(lang):
     return head(c, lang, c["title"], up, page="") + f'''<body class="home">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{document.documentElement.classList.add('is-world-entering');setTimeout(function(){{if(!window.__booted)document.documentElement.classList.remove('is-world-entering')}},3000)}}</script>
 <canvas id="scene" aria-hidden="true"></canvas>
+{reeds_svg()}
 {dock(c, other)}<div class="shell">
 <main>
 <div class="zones">

@@ -91,8 +91,9 @@ function build(){
   birds=[];
   for(let f=0;f<2;f++){const n=f?4:5;for(let i=0;i<n;i++)birds.push({f,i,p:R()*6.28,span:(6+R()*1.6)*(f?.84:1)*(W/720)})}
   blades=[];
-  const tiers=[{sp:7,w:1.45,hh:.35},{sp:8,w:1.9,hh:.30},{sp:9.5,w:2.55,hh:.26}];
-  for(let L=0;L<3;L++){
+  /* phones: the SVG reed bed (#reeds) replaces the canvas grass, so skip building blades */
+  const tiers=W<960?[]:[{sp:7,w:1.45,hh:.35},{sp:8,w:1.9,hh:.30},{sp:9.5,w:2.55,hh:.26}];
+  for(let L=0;L<tiers.length;L++){
     const t=tiers[L];
     for(let x=R()*t.sp;x<W;x+=t.sp){
       const u=Math.abs(x/W-.5)*2;
